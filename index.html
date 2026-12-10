@@ -117,6 +117,7 @@
 </nav>
 
 <main>
+<div id="techErr" style="display:none;background:#fff3bf;border:2px solid #fab005;border-radius:12px;padding:10px 14px;margin-top:16px;font-size:14px"><b>Technischer Hinweis (bitte Screenshot an Papa schicken):</b></div>
 
 <!-- 1 OBJEKTE -->
 <section id="objekte">
@@ -243,6 +244,10 @@ bauch.verschieben(0, -110)
 <footer>Mit 💚 gebaut · Viel Spaß beim Programmieren!</footer>
 
 <script>
+window.onerror=function(msg,src,line,col){try{var b=document.getElementById('techErr');b.style.display='block';
+  b.innerHTML+='<div>⚠️ '+String(msg).replace(/</g,'&lt;')+' (Zeile '+line+':'+col+')</div>';}catch(e){}};
+</script>
+<script>
 {
 /* ================= EOS-Mini-Interpreter ================= */
 const COLORS={
@@ -342,26 +347,30 @@ function runProgram(text,limit){
   const sc={objs:{},order:[]},lines=cleanLines(text),res=[];
   let error=null;
   for(let k=0;k<lines.length;k++){
-    if(limit!==undefined&&k>=limit){res.push({...lines[k],st:'pend'});continue;}
-    if(error){res.push({...lines[k],st:'pend'});continue;}
-    try{execLine(sc,lines[k].line);res.push({...lines[k],st:'done'});}
-    catch(e){error={line:lines[k].i+1,msg:e.message};res.push({...lines[k],st:'err'});}
+    if(limit!==undefined&&k>=limit){res.push(Object.assign({},lines[k],{st:'pend'}));continue;}
+    if(error){res.push(Object.assign({},lines[k],{st:'pend'}));continue;}
+    try{execLine(sc,lines[k].line);res.push(Object.assign({},lines[k],{st:'done'}));}
+    catch(e){error={line:lines[k].i+1,msg:e.message};res.push(Object.assign({},lines[k],{st:'err'}));}
   }
   return{sc,res,error,total:lines.length};
 }
 
 /* ================= Zeichnen ================= */
 function setupCanvas(cv,view){
-  const st={cv,ctx:cv.getContext('2d'),view,W:0,H:0,s:1};
-  const fit=()=>{const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;
-    cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*view.h/view.w*d);
-    st.W=cv.width;st.H=cv.height;st.s=st.W/view.w;};
-  fit();
-  if(window.ResizeObserver){const ro=new ResizeObserver(fit);ro.observe(cv);}else window.addEventListener('resize',fit);
+  // Feste Auflösung (unabhängig vom Layout) – robuster auf älteren iPads/iPhones
+  const S=2;cv.width=Math.round(view.w*S);cv.height=Math.round(view.h*S);
+  const st={cv,ctx:cv.getContext('2d'),view,W:cv.width,H:cv.height,s:S};
   st.X=x=>st.W/2+(x-(view.cx||0))*st.s;st.Y=y=>st.H/2-(y-(view.cy||0))*st.s;
-  st.toWorld=(px,py)=>{const r=cv.getBoundingClientRect(),d=st.W/r.width;
+  st.toWorld=(px,py)=>{const r=cv.getBoundingClientRect(),d=st.W/(r.width||1);
     return{x:((px-r.left)*d-st.W/2)/st.s+(view.cx||0),y:-((py-r.top)*d-st.H/2)/st.s+(view.cy||0)};};
   return st;
+}
+// Ältere Geräte ohne Pointer-Events: Maus/Touch übersetzen
+function onPointer(el,type,fn){
+  if(window.PointerEvent){el.addEventListener('pointer'+type,fn);return;}
+  const map={down:['mousedown','touchstart'],move:['mousemove','touchmove'],up:['mouseup','touchend']}[type];
+  map.forEach(t=>el.addEventListener(t,e=>{const p=e.touches&&e.touches.length?e.touches[0]:(e.changedTouches?e.changedTouches[0]:e);
+    if(e.touches)e.preventDefault();fn({clientX:p.clientX,clientY:p.clientY,pointerId:1});},{passive:false}));
 }
 function drawGrid(st,opt){
   const{ctx,W,H,view}=st;opt=opt||{};
@@ -435,7 +444,7 @@ function carDraw(){const{ctx,W,H}=car;ctx.clearRect(0,0,W,H);ctx.fillStyle='#f8f
   ctx.fillStyle='#adb5bd';ctx.fillRect(0,car.Y(-86),W,H);drawScene(car,carSc,carSel);requestAnimationFrame(carDraw);}
 carDraw();
 function showCarCard(){document.getElementById('carCard').innerHTML=carSel?cardHTML(carSc.objs[carSel]):'';}
-car.cv.addEventListener('pointerdown',e=>{const p=car.toWorld(e.clientX,e.clientY);carSel=hitTest(carSc,p.x,p.y);
+onPointer(car.cv,'down',e=>{const p=car.toWorld(e.clientX,e.clientY);carSel=hitTest(carSc,p.x,p.y);
   if(!carSel){document.getElementById('carCard').innerHTML='<div style="color:#868e96">Daneben! Klicke direkt auf ein Teil des Autos.</div>';return;}showCarCard();});
 function carExec(c,btn){try{execLine(carSc,c);}catch(e){}
   carSel=c.split('.')[0];showCarCard();
@@ -477,10 +486,10 @@ function setTargetMsg(){const m=document.getElementById('targetMsg');
   if(tIdx>=TARGETS.length)m.innerHTML='🏆 Alle Sterne gefunden! Du kannst jetzt Koordinaten lesen.';
   else m.innerHTML=`Ziel ${tIdx+1} von ${TARGETS.length}: ⭐ bei (${TARGETS[tIdx][0]} | ${TARGETS[tIdx][1]})`;}
 setTargetMsg();
-co.cv.addEventListener('pointerdown',e=>{const p=co.toWorld(e.clientX,e.clientY);if(Math.hypot(p.x-ball.x,p.y-ball.y)<=ball.r+12){drag=true;co.cv.setPointerCapture(e.pointerId);}});
-co.cv.addEventListener('pointermove',e=>{if(!drag)return;const p=co.toWorld(e.clientX,e.clientY);
+onPointer(co.cv,'down',e=>{const p=co.toWorld(e.clientX,e.clientY);if(Math.hypot(p.x-ball.x,p.y-ball.y)<=ball.r+12){drag=true;try{co.cv.setPointerCapture(e.pointerId);}catch(x){}}});
+onPointer(co.cv,'move',e=>{if(!drag)return;const p=co.toWorld(e.clientX,e.clientY);
   ball.x=Math.max(-190,Math.min(190,Math.round(p.x/10)*10));ball.y=Math.max(-120,Math.min(120,Math.round(p.y/10)*10));coUpdate();});
-co.cv.addEventListener('pointerup',()=>{if(!drag)return;drag=false;
+onPointer(co.cv,'up',()=>{if(!drag)return;drag=false;
   if(tIdx<TARGETS.length&&ball.x===TARGETS[tIdx][0]&&ball.y===TARGETS[tIdx][1]){
     const cmd=`ball.verschieben(${ball.x-start.x}, ${ball.y-start.y})`;tIdx++;start={x:ball.x,y:ball.y};
     setTargetMsg();document.getElementById('targetMsg').innerHTML=`✅ Super! Das war <code>${cmd}</code>.<br>`+document.getElementById('targetMsg').innerHTML;coUpdate();
