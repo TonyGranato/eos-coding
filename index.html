@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schneemann-Werkstatt – Objekte programmieren</title>
+<style>
+  :root{
+    --ice:#1864ab; --ice-dark:#0b3d73; --ice-light:#e7f5ff; --snow:#ffffff;
+    --accent:#f76707; --ok:#2f9e44; --bad:#e03131; --ink:#1b2733; --card:#ffffff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);
+       background:linear-gradient(#d0ebff 0,#e7f5ff 500px,#f8f9fa 100%);line-height:1.55}
+  header{padding:44px 20px 24px;text-align:center}
+  header h1{font-size:clamp(28px,5vw,46px);margin:0 0 8px;color:var(--ice-dark)}
+  header p{font-size:19px;max-width:740px;margin:0 auto}
+  .badge{display:inline-block;background:var(--ice);color:#fff;border-radius:999px;padding:4px 14px;font-size:14px;font-weight:600;margin-bottom:14px}
+  nav{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.94);border-bottom:1px solid #dee2e6;
+      display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:8px}
+  nav a{text-decoration:none;color:var(--ice-dark);font-weight:600;padding:6px 12px;border-radius:999px;font-size:15px}
+  nav a:hover{background:var(--ice-light)}
+  main{max-width:1100px;margin:0 auto;padding:0 14px 60px}
+  section{background:var(--card);border-radius:20px;box-shadow:0 4px 18px rgba(0,0,0,.06);padding:26px clamp(16px,3vw,34px);margin:26px 0}
+  h2{margin-top:0;color:var(--ice-dark);font-size:clamp(22px,3.4vw,30px)}
+  h2 .num{display:inline-flex;width:38px;height:38px;border-radius:50%;background:var(--ice);color:#fff;align-items:center;justify-content:center;margin-right:10px;font-size:20px;vertical-align:middle}
+  h3{margin:18px 0 8px;color:var(--ice-dark)}
+  .lead{font-size:18px}
+  .tip{background:#fff9db;border-left:5px solid #fab005;padding:12px 16px;border-radius:10px;margin:16px 0}
+  .tip b{color:#e67700}
+  .info{background:var(--ice-light);border-left:5px solid var(--ice);padding:12px 16px;border-radius:10px;margin:16px 0}
+  code,.code{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:15px}
+  code{background:#f1f3f5;padding:1px 6px;border-radius:6px}
+  .c-obj{color:#1864ab;font-weight:700}.c-cls{color:#c2255c;font-weight:700}.c-met{color:#2b8a3e;font-weight:700}.c-val{color:#e8590c;font-weight:700}
+  .grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;align-items:start}
+  @media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+  canvas{width:100%;display:block;border-radius:14px;touch-action:none}
+  button{font:inherit;font-weight:700;border:none;border-radius:12px;padding:10px 14px;cursor:pointer;background:var(--ice);color:#fff;min-height:44px}
+  button:hover{filter:brightness(1.1)}
+  button.ghost{background:#e9ecef;color:var(--ink)}
+  button.ok{background:var(--ok)}
+  button.small{padding:6px 10px;min-height:36px;font-size:14px}
+  button:disabled{opacity:.5;cursor:default}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .cmd{display:block;width:100%;text-align:left;background:#f8f9fa;color:var(--ink);border:2px solid #dee2e6;font-weight:600;margin:6px 0}
+  .cmd:hover{border-color:var(--ice)}
+  .cmd.run{border-color:var(--ok);background:#ebfbee}
+
+  /* Objektkarte */
+  .card{border:3px solid var(--ink);border-radius:10px;background:#fff;min-width:170px;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:14px;overflow:hidden}
+  .card .head{background:var(--ink);color:#fff;padding:6px 10px;font-weight:700}
+  .card .body{padding:6px 10px}
+  .card .row{display:flex;justify-content:space-between;gap:10px}
+  .cards{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+  .swatch{display:inline-block;width:12px;height:12px;border:1px solid #333;border-radius:3px;vertical-align:-1px;margin-left:4px}
+
+  /* Begriffe */
+  .terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0}
+  .term{border-radius:14px;padding:12px 14px;cursor:pointer;border:3px solid transparent}
+  .term:hover{border-color:#adb5bd}
+  .term b{display:block;font-size:18px}
+  #termInfo{background:#f8f9fa;border-radius:12px;padding:12px 16px;min-height:54px}
+
+  /* Werkstatt */
+  textarea{width:100%;min-height:260px;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:16px;line-height:1.5;padding:12px;border:2px solid #ced4da;border-radius:12px;resize:vertical;color:var(--ink)}
+  textarea:focus{outline:none;border-color:var(--ice)}
+  #prog{margin-top:10px;font-family:"SF Mono",Menlo,Consolas,monospace;font-size:14px;max-height:260px;overflow:auto;border-radius:12px;background:#f8f9fa;padding:6px}
+  #prog div{padding:3px 8px;border-radius:6px;white-space:pre-wrap;word-break:break-word}
+  #prog .done{color:#2b8a3e}
+  #prog .cur{background:#fff3bf;font-weight:700}
+  #prog .err{background:#ffe3e3;color:#c92a2a}
+  #prog .pend{color:#868e96}
+  #errBox{display:none;margin-top:10px;background:#fff5f5;border:2px solid #ffa8a8;border-radius:12px;padding:12px 14px}
+  .missions{list-style:none;padding:0;margin:0}
+  .missions li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;margin:6px 0;background:#f8f9fa}
+  .missions li.done{background:#ebfbee}
+  .missions .chk{font-size:22px;line-height:1}
+  .missions .txt{flex:1}
+  .missions .hint{display:none;margin-top:6px;font-size:15px;background:#fff9db;border-radius:8px;padding:8px 10px}
+  .missions .hint.show{display:block}
+  details{background:#f8f9fa;border-radius:12px;padding:10px 14px;margin:12px 0}
+  summary{cursor:pointer;font-weight:700}
+  table{border-collapse:collapse;width:100%;font-size:15px}
+  th,td{border-bottom:1px solid #dee2e6;padding:6px 8px;text-align:left;vertical-align:top}
+  .colors span{display:inline-block;margin:3px 6px 3px 0;font-size:14px}
+
+  /* Quiz */
+  .q{margin:16px 0;padding:16px;border-radius:14px;background:#f8f9fa}
+  .q p{font-weight:700;margin:0 0 10px}
+  .opts{display:grid;gap:8px}
+  .opt{background:#fff;border:2px solid #dee2e6;border-radius:12px;padding:10px 14px;text-align:left;color:var(--ink);font-weight:500}
+  .opt:hover{border-color:var(--ice)}
+  .opt.right{background:#d3f9d8;border-color:#2f9e44}
+  .opt.wrong{background:#ffe3e3;border-color:#e03131}
+  .expl{margin-top:8px;font-size:15px;display:none}
+  #score{font-size:20px;font-weight:700;text-align:center;padding:14px;border-radius:14px;background:var(--ice-light);display:none}
+  footer{text-align:center;color:#868e96;font-size:14px;padding:20px}
+  .confetti{position:fixed;top:-30px;font-size:26px;pointer-events:none;animation:fall linear forwards;z-index:99}
+  @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+  #targetMsg{font-weight:700;margin-top:10px;min-height:28px}
+  .readout{font-size:18px;margin-top:8px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">⛄ Informatik · Klasse 6 · EOS</div>
+  <h1>Die Schneemann-Werkstatt</h1>
+  <p>Keine Panik! Ein Schneemann besteht nur aus ein paar <b>Kreis-Objekten</b>. Hier lernst du Schritt für Schritt, wie du sie erzeugst, einfärbst und an die richtige Stelle schiebst.</p>
+</header>
+
+<nav>
+  <a href="#objekte">1 · Objekte</a>
+  <a href="#koordinaten">2 · Koordinaten</a>
+  <a href="#werkstatt">3 · Schneemann bauen</a>
+  <a href="#quiz">4 · Quiz</a>
+</nav>
+
+<main>
+
+<!-- 1 OBJEKTE -->
+<section id="objekte">
+  <h2><span class="num">1</span>Objekte, Attribute und Methoden</h2>
+  <p class="lead">Du kennst das schon aus dem Unterricht: das <b>Polizeiauto</b>. Es besteht aus mehreren <b>Objekten</b>, und jedes Objekt hat Eigenschaften und Fähigkeiten. Klicke auf die Teile des Autos!</p>
+
+  <div class="grid2">
+    <div>
+      <canvas id="carCv" style="background:#f8f9fa;aspect-ratio:3/2"></canvas>
+      <div class="cards" id="carCard"><div style="color:#868e96">👆 Klicke auf ein Teil des Autos, um seine Objektkarte zu sehen.</div></div>
+    </div>
+    <div>
+      <h3>Methoden aufrufen</h3>
+      <p>Klicke auf einen Befehl. Das Auto führt ihn sofort aus:</p>
+      <button class="cmd" data-c="polizeilicht.füllfarbeSetzen(blau)"><span class="c-obj">polizeilicht</span>.<span class="c-met">füllfarbeSetzen</span>(<span class="c-val">blau</span>)</button>
+      <button class="cmd" data-c="polizeilicht.füllfarbeSetzen(grau)"><span class="c-obj">polizeilicht</span>.<span class="c-met">füllfarbeSetzen</span>(<span class="c-val">grau</span>)</button>
+      <button class="cmd" data-c="karosserie.füllfarbeSetzen(rot)"><span class="c-obj">karosserie</span>.<span class="c-met">füllfarbeSetzen</span>(<span class="c-val">rot</span>)</button>
+      <button class="cmd" data-c="rad1.radiusSetzen(20)"><span class="c-obj">rad1</span>.<span class="c-met">radiusSetzen</span>(<span class="c-val">20</span>)</button>
+      <div class="btns">
+        <button id="btnBlink">🚨 Blinken lassen</button>
+        <button class="ghost" id="btnCarReset">↺ Auto zurücksetzen</button>
+      </div>
+    </div>
+  </div>
+
+  <h3>Die vier wichtigsten Wörter</h3>
+  <div class="terms">
+    <div class="term" style="background:#e7f5ff" data-t="obj"><b class="c-obj">Objekt</b>ein ganz bestimmtes Ding</div>
+    <div class="term" style="background:#fff0f6" data-t="cls"><b class="c-cls">Klasse</b>der „Bauplan“ / die Sorte</div>
+    <div class="term" style="background:#fff4e6" data-t="att"><b class="c-val">Attribut</b>eine Eigenschaft</div>
+    <div class="term" style="background:#ebfbee" data-t="met"><b class="c-met">Methode</b>eine Fähigkeit</div>
+  </div>
+  <div id="termInfo">Klicke auf eines der vier Wörter …</div>
+
+  <div class="info">
+    <b>Doppelpunkt oder Punkt? – Der wichtigste Trick!</b><br>
+    <code><span class="c-obj">kopf</span> : <span class="c-cls">KREIS</span></code> → Der <b>Doppelpunkt</b> <b>erzeugt</b> ein neues Objekt: „kopf ist ein KREIS“.<br>
+    <code><span class="c-obj">kopf</span>.<span class="c-met">radiusSetzen</span>(<span class="c-val">30</span>)</code> → Der <b>Punkt</b> ruft eine <b>Methode</b> auf: „kopf, setze deinen Radius auf 30!“
+  </div>
+</section>
+
+<!-- 2 KOORDINATEN -->
+<section id="koordinaten">
+  <h2><span class="num">2</span>Wo ist was? Das Koordinatensystem</h2>
+  <p class="lead">Damit der Schneemann nicht durcheinanderpurzelt, musst du wissen, wohin <code>verschieben</code> die Objekte schiebt.</p>
+  <div class="grid2">
+    <div>
+      <canvas id="coCv" style="background:#fff;aspect-ratio:3/2"></canvas>
+    </div>
+    <div>
+      <div class="info" style="margin-top:0">
+        <b>So funktioniert's:</b><br>
+        • Die <b>Mitte</b> der Zeichenfläche ist der Punkt <b>(0 | 0)</b>.<br>
+        • <b>x</b> geht nach <b>rechts</b> (+) und <b>links</b> (–).<br>
+        • <b>y</b> geht nach <b>oben</b> (+) und <b>unten</b> (–).<br>
+        • Ein Kästchen = <b>10</b> Längeneinheiten.
+      </div>
+      <p><b>Aufgabe:</b> Ziehe den Ball mit der Maus oder dem Finger zum ⭐ Stern!</p>
+      <div class="readout">Ball-Mitte: <b id="coPos">(0 | 0)</b></div>
+      <div class="readout">Als Befehl: <code id="coCmd">ball.verschieben(0, 0)</code></div>
+      <div id="targetMsg"></div>
+      <div class="tip"><b>Merke:</b> <code>verschieben(x, y)</code> schiebt das Objekt <b>um</b> so viele Einheiten weiter – vom Platz aus, an dem es gerade steht. <code>verschieben(0, -50)</code> heißt: 50 nach unten.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 WERKSTATT -->
+<section id="werkstatt">
+  <h2><span class="num">3</span>Die Schneemann-Werkstatt</h2>
+  <p class="lead">Jetzt programmierst du selbst! Schreib die Befehle links ins Feld und klicke auf <b>▶ Ausführen</b>. Die Missionen rechts haken sich automatisch ab.</p>
+
+  <div class="grid2">
+    <div>
+      <canvas id="snowCv" style="aspect-ratio:44/34"></canvas>
+      <h3>✏️ Dein Programm</h3>
+      <textarea id="code" spellcheck="false" autocapitalize="off" autocorrect="off">bauch:KREIS
+bauch.füllfarbeSetzen(weiß)
+bauch.radiusSetzen(60)
+bauch.verschieben(0, -110)
+</textarea>
+      <div class="btns">
+        <button id="btnRun" class="ok">▶ Ausführen</button>
+        <button id="btnStep" class="ghost">👣 Schritt für Schritt</button>
+        <button id="btnClearCode" class="ghost">🗑️ Alles löschen</button>
+      </div>
+      <div id="errBox"></div>
+      <div id="prog"></div>
+    </div>
+    <div>
+      <h3 style="margin-top:0">🎯 Deine Missionen</h3>
+      <ul class="missions" id="missions"></ul>
+    </div>
+  </div>
+  <h3>🗂️ Deine Objektkarten</h3>
+  <div class="cards" id="snowCards"></div>
+
+  <details>
+    <summary>📋 Spickzettel: alle Befehle</summary>
+    <table>
+      <tr><th>Befehl</th><th>Was passiert?</th></tr>
+      <tr><td><code>kopf:KREIS</code></td><td>Erzeugt einen neuen Kreis namens kopf (startet bei (0 | 0), Radius 20)</td></tr>
+      <tr><td><code>hut:RECHTECK</code></td><td>Erzeugt ein neues Rechteck namens hut</td></tr>
+      <tr><td><code>kopf.füllfarbeSetzen(weiß)</code></td><td>Ändert die Füllfarbe</td></tr>
+      <tr><td><code>kopf.randfarbeSetzen(blau)</code></td><td>Ändert die Farbe des Randes</td></tr>
+      <tr><td><code>kopf.radiusSetzen(30)</code></td><td>Ändert den Radius (nur bei KREIS)</td></tr>
+      <tr><td><code>kopf.verschieben(0, 50)</code></td><td>Schiebt um 0 nach rechts und 50 nach oben</td></tr>
+      <tr><td><code>hut.links = -25</code><br><code>hut.rechts = 25</code><br><code>hut.oben = 140</code><br><code>hut.unten = 100</code></td><td>Setzt die Ränder eines Rechtecks (Attributwerte direkt setzen)</td></tr>
+      <tr><td><code>schneemann:GRUPPE</code><br><code>schneemann.schlucke(kopf)</code></td><td>Fasst mehrere Objekte zu einer Gruppe zusammen</td></tr>
+    </table>
+    <p class="colors"><b>Farben:</b> <span id="colorList"></span></p>
+    <p style="font-size:14px;color:#868e96">Hinweis: Diese Werkstatt ahmt EOS nach. Im echten Schulprogramm können einzelne Befehle etwas anders heißen oder anders aussehen – im Menü „Hilfe“ stehen alle genauen Befehle.</p>
+  </details>
+</section>
+
+<!-- 4 QUIZ -->
+<section id="quiz">
+  <h2><span class="num">4</span>Quiz: Bist du fit für die Informatikstunde?</h2>
+  <div id="quizBox"></div>
+  <div id="score"></div>
+  <div class="btns" style="justify-content:center"><button class="ghost" id="btnQuizReset">↺ Quiz neu starten</button></div>
+</section>
+
+</main>
+<footer>Mit 💚 gebaut · Viel Spaß beim Programmieren!</footer>
+
+<script>
+{
+/* ================= EOS-Mini-Interpreter ================= */
+const COLORS={
+  'weiß':'#ffffff','schwarz':'#1a1a1a','rot':'#e03131','grün':'#2f9e44','hellgrün':'#a9e34b','dunkelgrün':'#2b8a3e',
+  'blau':'#1c7ed6','hellblau':'#74c0fc','dunkelblau':'#1b3a8a','gelb':'#ffd43b','orange':'#fd7e14','braun':'#8b5a2b',
+  'grau':'#868e96','hellgrau':'#ced4da','dunkelgrau':'#495057','rosa':'#faa2c1','pink':'#e64980','lila':'#9c36b5',
+  'türkis':'#15aabf','transparent':null
+};
+const norm=s=>s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss');
+const COLOR_BY_NORM={};Object.keys(COLORS).forEach(k=>COLOR_BY_NORM[norm(k)]=k);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const CLASSES={
+  KREIS:{attrs:['mittex','mittey','radius','füllfarbe','randfarbe'],methods:['füllfarbeSetzen','randfarbeSetzen','radiusSetzen','verschieben','mittelpunktSetzen']},
+  RECHTECK:{attrs:['links','rechts','oben','unten','füllfarbe','randfarbe'],methods:['füllfarbeSetzen','randfarbeSetzen','verschieben']},
+  GRUPPE:{attrs:[],methods:['schlucke','verschieben','füllfarbeSetzen']}
+};
+function newObj(name,cls){
+  if(cls==='KREIS')return{name,cls,mittex:0,mittey:0,radius:20,'füllfarbe':'weiß','randfarbe':'schwarz'};
+  if(cls==='RECHTECK')return{name,cls,links:-20,rechts:20,oben:20,unten:-20,'füllfarbe':'weiß','randfarbe':'schwarz'};
+  return{name,cls,members:[],moved:false};
+}
+function parseNum(s,what){
+  const t=String(s).trim().replace(/[–−]/g,'-').replace(/\s+/g,'');
+  if(!/^-?\d+(\.\d+)?$/.test(t))throw new Error(`„${s.trim()}“ ist keine Zahl. ${what} braucht eine Zahl, z. B. 30 oder -50.`);
+  return parseFloat(t);
+}
+function parseColor(s){
+  const k=COLOR_BY_NORM[norm(s.trim())];
+  if(k===undefined)throw new Error(`Die Farbe „${s.trim()}“ kenne ich nicht. Probier z. B. weiß, schwarz, orange, rot, blau.`);
+  return k;
+}
+function moveObj(sc,o,dx,dy){
+  if(o.cls==='KREIS'){o.mittex+=dx;o.mittey+=dy;}
+  else if(o.cls==='RECHTECK'){o.links+=dx;o.rechts+=dx;o.oben+=dy;o.unten+=dy;}
+  else{o.moved=true;o.members.forEach(m=>moveObj(sc,sc.objs[m],dx,dy));}
+}
+const NAME='[A-Za-zÄÖÜäöüß_][A-Za-zÄÖÜäöüß0-9_]*';
+const reCreate=new RegExp('^('+NAME+')\\s*:\\s*('+NAME+')$');
+const reColonMethod=new RegExp('^('+NAME+')\\s*:\\s*('+NAME+')\\s*\\(');
+const reDot=new RegExp('^('+NAME+')\\s*\\.\\s*('+NAME+')\\s*(?:\\((.*)\\))?\\s*(?:[:=]\\s*(.+))?$');
+
+function execLine(sc,line){
+  let m;
+  if((m=line.match(reCreate))){
+    const name=m[1],cls=m[2].toUpperCase();
+    if(!CLASSES[cls])throw new Error(`Die Klasse „${m[2]}“ kenne ich nicht. Es gibt KREIS, RECHTECK und GRUPPE.`);
+    if(sc.objs[name])throw new Error(`Es gibt schon ein Objekt namens „${name}“. Jedes Objekt braucht einen eigenen Namen, z. B. ${name}2.`);
+    sc.objs[name]=newObj(name,cls);sc.order.push(name);return;
+  }
+  if((m=line.match(reColonMethod)))throw new Error(`Hier steht ein Doppelpunkt, aber du willst eine Methode aufrufen. Dafür brauchst du einen Punkt: ${m[1]}.${m[2]}(…)`);
+  if(line.indexOf('(')>=0&&line.indexOf(')')<0)throw new Error('Da fehlt die schließende Klammer „)“ am Ende.');
+  if((m=line.match(reDot))){
+    const name=m[1],what=m[2],args=m[3],val=m[4];
+    const o=sc.objs[name];
+    if(!o){
+      const cand=Object.keys(sc.objs).find(k=>norm(k)===norm(name));
+      if(cand)throw new Error(`Das Objekt heißt „${cand}“, nicht „${name}“. Achte auf Groß- und Kleinschreibung!`);
+      throw new Error(`Das Objekt „${name}“ gibt es noch nicht. Erzeuge es zuerst, z. B. mit ${name}:KREIS`);
+    }
+    const C=CLASSES[o.cls];
+    if(args!==undefined){ // Methodenaufruf
+      const meth=C.methods.find(x=>norm(x)===norm(what));
+      if(!meth)throw new Error(`Ein ${o.cls} kennt die Methode „${what}“ nicht. Er kann: ${C.methods.join(', ')}.`);
+      const a=args.trim()===''?[]:args.split(',');
+      const need=n=>{if(a.length!==n)throw new Error(`${meth} braucht ${n===1?'einen Wert':n+' Werte, getrennt durch ein Komma'} in der Klammer, z. B. ${meth}(${n===1?(meth==='radiusSetzen'?'30':'weiß'):'0, 50'}).`);};
+      switch(meth){
+        case 'füllfarbeSetzen':need(1);{const c=parseColor(a[0]);if(o.cls==='GRUPPE')o.members.forEach(n=>{const x=sc.objs[n];if(x.cls!=='GRUPPE')x['füllfarbe']=c;});else o['füllfarbe']=c;}break;
+        case 'randfarbeSetzen':need(1);o.randfarbe=parseColor(a[0]);break;
+        case 'radiusSetzen':need(1);{const r=parseNum(a[0],'radiusSetzen');if(r<=0)throw new Error('Der Radius muss größer als 0 sein.');o.radius=r;}break;
+        case 'verschieben':need(2);moveObj(sc,o,parseNum(a[0],'verschieben'),parseNum(a[1],'verschieben'));break;
+        case 'mittelpunktSetzen':need(2);o.mittex=parseNum(a[0],'mittelpunktSetzen');o.mittey=parseNum(a[1],'mittelpunktSetzen');break;
+        case 'schlucke':need(1);{const n=a[0].trim(),t=sc.objs[n];
+          if(!t)throw new Error(`Das Objekt „${n}“ gibt es nicht, also kann die Gruppe es nicht schlucken.`);
+          if(t===o)throw new Error('Eine Gruppe kann sich nicht selbst schlucken. 😄');
+          if(o.members.indexOf(n)<0)o.members.push(n);}break;
+      }
+      return;
+    }
+    if(val!==undefined){ // Attribut setzen
+      const at=C.attrs.find(x=>norm(x)===norm(what));
+      if(!at)throw new Error(`Ein ${o.cls} hat kein Attribut „${what}“. Er hat: ${C.attrs.join(', ')}.`);
+      if(at==='füllfarbe'||at==='randfarbe')o[at]=parseColor(val);
+      else{const v=parseNum(val,at);if(at==='radius'&&v<=0)throw new Error('Der Radius muss größer als 0 sein.');o[at]=v;}
+      return;
+    }
+    throw new Error(`Bei „${what}“ fehlen die Klammern. Eine Methode braucht immer Klammern, z. B. ${name}.${what}(…)`);
+  }
+  if(/^[A-Za-zÄÖÜäöüß_]/.test(line)&&/\(/.test(line)&&!/\./.test(line))
+    throw new Error('Da fehlt der Punkt zwischen Objekt und Methode. So geht es: objekt.methode(wert)');
+  throw new Error('Diese Zeile verstehe ich nicht. Ein Objekt erzeugst du mit name:KREIS, eine Methode rufst du mit name.methode(wert) auf.');
+}
+function cleanLines(text){
+  return text.split('\n').map((raw,i)=>({raw,i,line:raw.replace(/\/\/.*$/,'').trim()})).filter(l=>l.line!=='');
+}
+function runProgram(text,limit){
+  const sc={objs:{},order:[]},lines=cleanLines(text),res=[];
+  let error=null;
+  for(let k=0;k<lines.length;k++){
+    if(limit!==undefined&&k>=limit){res.push({...lines[k],st:'pend'});continue;}
+    if(error){res.push({...lines[k],st:'pend'});continue;}
+    try{execLine(sc,lines[k].line);res.push({...lines[k],st:'done'});}
+    catch(e){error={line:lines[k].i+1,msg:e.message};res.push({...lines[k],st:'err'});}
+  }
+  return{sc,res,error,total:lines.length};
+}
+
+/* ================= Zeichnen ================= */
+function setupCanvas(cv,view){
+  const st={cv,ctx:cv.getContext('2d'),view,W:0,H:0,s:1};
+  const fit=()=>{const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;
+    cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*view.h/view.w*d);
+    st.W=cv.width;st.H=cv.height;st.s=st.W/view.w;};
+  fit();
+  if(window.ResizeObserver){const ro=new ResizeObserver(fit);ro.observe(cv);}else window.addEventListener('resize',fit);
+  st.X=x=>st.W/2+(x-(view.cx||0))*st.s;st.Y=y=>st.H/2-(y-(view.cy||0))*st.s;
+  st.toWorld=(px,py)=>{const r=cv.getBoundingClientRect(),d=st.W/r.width;
+    return{x:((px-r.left)*d-st.W/2)/st.s+(view.cx||0),y:-((py-r.top)*d-st.H/2)/st.s+(view.cy||0)};};
+  return st;
+}
+function drawGrid(st,opt){
+  const{ctx,W,H,view}=st;opt=opt||{};
+  const x0=(view.cx||0)-view.w/2,x1=x0+view.w,y0=(view.cy||0)-view.h/2,y1=y0+view.h;
+  ctx.lineWidth=1;
+  for(let x=Math.ceil(x0/10)*10;x<=x1;x+=10){ctx.strokeStyle=x%50===0?(opt.dark?'rgba(255,255,255,.35)':'#ced4da'):(opt.dark?'rgba(255,255,255,.12)':'#eef0f2');
+    ctx.beginPath();ctx.moveTo(st.X(x),0);ctx.lineTo(st.X(x),H);ctx.stroke();}
+  for(let y=Math.ceil(y0/10)*10;y<=y1;y+=10){ctx.strokeStyle=y%50===0?(opt.dark?'rgba(255,255,255,.35)':'#ced4da'):(opt.dark?'rgba(255,255,255,.12)':'#eef0f2');
+    ctx.beginPath();ctx.moveTo(0,st.Y(y));ctx.lineTo(W,st.Y(y));ctx.stroke();}
+  ctx.strokeStyle=opt.dark?'rgba(255,255,255,.8)':'#495057';ctx.lineWidth=2*st.s;
+  ctx.beginPath();ctx.moveTo(0,st.Y(0));ctx.lineTo(W,st.Y(0));ctx.moveTo(st.X(0),0);ctx.lineTo(st.X(0),H);ctx.stroke();
+  if(opt.labels){
+    ctx.fillStyle=opt.dark?'#fff':'#495057';ctx.font=`${Math.round(11*st.s)}px Segoe UI, sans-serif`;
+    for(let x=Math.ceil(x0/50)*50;x<=x1;x+=50)if(x!==0)ctx.fillText(x,st.X(x)+3,st.Y(0)+13*st.s);
+    for(let y=Math.ceil(y0/50)*50;y<=y1;y+=50)if(y!==0&&st.Y(y)>26*st.s)ctx.fillText(y,st.X(0)+4,st.Y(y)-3);
+    ctx.font=`bold ${Math.round(13*st.s)}px Segoe UI, sans-serif`;
+    ctx.fillText('x →',W-32*st.s,st.Y(0)-16*st.s);ctx.fillText('↑ y',st.X(0)+6*st.s,16*st.s);
+  }
+}
+function drawScene(st,sc,hl){
+  const{ctx}=st;
+  sc.order.forEach(n=>{const o=sc.objs[n];
+    if(o.cls==='GRUPPE')return;
+    const fill=COLORS[o['füllfarbe']],stroke=COLORS[o.randfarbe];
+    ctx.beginPath();
+    if(o.cls==='KREIS')ctx.arc(st.X(o.mittex),st.Y(o.mittey),Math.max(.5,o.radius*st.s),0,Math.PI*2);
+    else{const l=Math.min(o.links,o.rechts),r=Math.max(o.links,o.rechts),t=Math.max(o.oben,o.unten),b=Math.min(o.oben,o.unten);
+      ctx.rect(st.X(l),st.Y(t),(r-l)*st.s,(t-b)*st.s);}
+    if(fill){ctx.fillStyle=fill;ctx.fill();}
+    if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=Math.max(1,1.5*st.s);ctx.stroke();}
+    if(hl===n){ctx.strokeStyle='#f76707';ctx.lineWidth=4*st.s;ctx.setLineDash([6,4]);ctx.stroke();ctx.setLineDash([]);}
+  });
+}
+function hitTest(sc,x,y){
+  for(let i=sc.order.length-1;i>=0;i--){const o=sc.objs[sc.order[i]];
+    if(o.cls==='KREIS'&&Math.hypot(x-o.mittex,y-o.mittey)<=o.radius)return o.name;
+    if(o.cls==='RECHTECK'&&x>=Math.min(o.links,o.rechts)&&x<=Math.max(o.links,o.rechts)&&y>=Math.min(o.oben,o.unten)&&y<=Math.max(o.oben,o.unten))return o.name;}
+  return null;
+}
+function cardHTML(o){
+  const rows=o.cls==='GRUPPE'?[['enthält',o.members.length?o.members.join(', '):'(noch nichts)']]
+    :CLASSES[o.cls].attrs.map(a=>[a,(a==='füllfarbe'||a==='randfarbe')?esc(o[a])+(COLORS[o[a]]?`<span class="swatch" style="background:${COLORS[o[a]]}"></span>`:''):Math.round(o[a]*10)/10]);
+  return `<div class="card"><div class="head">${esc(o.name)}:${o.cls}</div><div class="body">${
+    rows.map(r=>`<div class="row"><span>${r[0]}</span><b>${r[0]==='enthält'?esc(r[1]):r[1]}</b></div>`).join('')}</div></div>`;
+}
+
+/* ================= 1. Polizeiauto ================= */
+const CAR_SETUP=`karosserie:RECHTECK
+karosserie.links = -120
+karosserie.rechts = 120
+karosserie.oben = 50
+karosserie.unten = -40
+karosserie.füllfarbeSetzen(hellgrün)
+polizeilicht:RECHTECK
+polizeilicht.links = -20
+polizeilicht.rechts = 20
+polizeilicht.oben = 85
+polizeilicht.unten = 50
+polizeilicht.füllfarbeSetzen(grau)
+rad1:KREIS
+rad1.radiusSetzen(26)
+rad1.füllfarbeSetzen(schwarz)
+rad1.verschieben(-70, -60)
+rad2:KREIS
+rad2.radiusSetzen(26)
+rad2.füllfarbeSetzen(schwarz)
+rad2.verschieben(70, -60)`;
+const car=setupCanvas(document.getElementById('carCv'),{w:330,h:220,cy:5});
+let carSc=runProgram(CAR_SETUP).sc,carSel=null,blinking=false;
+function carDraw(){const{ctx,W,H}=car;ctx.clearRect(0,0,W,H);ctx.fillStyle='#f8f9fa';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#adb5bd';ctx.fillRect(0,car.Y(-86),W,H);drawScene(car,carSc,carSel);requestAnimationFrame(carDraw);}
+carDraw();
+function showCarCard(){document.getElementById('carCard').innerHTML=carSel?cardHTML(carSc.objs[carSel]):'';}
+car.cv.addEventListener('pointerdown',e=>{const p=car.toWorld(e.clientX,e.clientY);carSel=hitTest(carSc,p.x,p.y);
+  if(!carSel){document.getElementById('carCard').innerHTML='<div style="color:#868e96">Daneben! Klicke direkt auf ein Teil des Autos.</div>';return;}showCarCard();});
+function carExec(c,btn){try{execLine(carSc,c);}catch(e){}
+  carSel=c.split('.')[0];showCarCard();
+  document.querySelectorAll('.cmd').forEach(b=>b.classList.remove('run'));if(btn)btn.classList.add('run');}
+document.querySelectorAll('.cmd').forEach(b=>b.onclick=()=>carExec(b.dataset.c,b));
+document.getElementById('btnBlink').onclick=()=>{
+  if(blinking)return;blinking=true;let k=0;
+  const seq=['grau','blau','grau','blau','grau','blau','grau','blau'];
+  const t=setInterval(()=>{const col=seq[k];
+    const btn=document.querySelector(`.cmd[data-c="polizeilicht.füllfarbeSetzen(${col})"]`);
+    carExec(`polizeilicht.füllfarbeSetzen(${col})`,btn);
+    if(++k>=seq.length){clearInterval(t);blinking=false;}},420);
+};
+document.getElementById('btnCarReset').onclick=()=>{carSc=runProgram(CAR_SETUP).sc;carSel=null;document.getElementById('carCard').innerHTML='';
+  document.querySelectorAll('.cmd').forEach(b=>b.classList.remove('run'));};
+
+const TERMS={
+  obj:'<b class="c-obj">Objekt</b>: ein ganz bestimmtes Ding mit eigenem Namen. Beim Auto sind <code>karosserie</code>, <code>polizeilicht</code>, <code>rad1</code> und <code>rad2</code> Objekte. Beim Schneemann werden es z. B. <code>bauch</code>, <code>kopf</code> und <code>nase</code> sein.',
+  cls:'<b class="c-cls">Klasse</b>: die Sorte, zu der ein Objekt gehört – wie ein Bauplan. <code>rad1</code> und <code>rad2</code> gehören beide zur Klasse <code>KREIS</code>. Klassen schreibt man in EOS GROSS.',
+  att:'<b class="c-val">Attribut</b>: eine Eigenschaft, z. B. <code>radius</code> oder <code>füllfarbe</code>. Der konkrete Wert (z. B. <code>26</code> oder <code>schwarz</code>) heißt <b>Attributwert</b>. Alle stehen in der <b>Objektkarte</b>.',
+  met:'<b class="c-met">Methode</b>: eine Fähigkeit des Objekts – etwas, das es <i>tun</i> kann. Man erkennt sie an den Klammern: <code>verschieben(…)</code>, <code>füllfarbeSetzen(…)</code>. Mit einer Methode ändert man die Attributwerte.'
+};
+document.querySelectorAll('.term').forEach(t=>t.onclick=()=>{document.getElementById('termInfo').innerHTML=TERMS[t.dataset.t];});
+
+/* ================= 2. Koordinaten ================= */
+const co=setupCanvas(document.getElementById('coCv'),{w:400,h:266});
+const ball={x:0,y:0,r:16};let drag=false,start={x:0,y:0},tIdx=0;
+const TARGETS=[[100,50],[-150,-80],[0,110],[130,-100]];
+function coDraw(){const{ctx,W,H}=co;ctx.clearRect(0,0,W,H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);drawGrid(co,{labels:true});
+  if(tIdx<TARGETS.length){const[tx,ty]=TARGETS[tIdx];ctx.font=`${Math.round(26*co.s)}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText('⭐',co.X(tx),co.Y(ty));ctx.textAlign='left';ctx.textBaseline='alphabetic';
+    ctx.fillStyle='#e8590c';ctx.font=`bold ${Math.round(12*co.s)}px Segoe UI, sans-serif`;ctx.fillText(`(${tx} | ${ty})`,co.X(tx)+14*co.s,co.Y(ty)-12*co.s);}
+  ctx.beginPath();ctx.arc(co.X(ball.x),co.Y(ball.y),ball.r*co.s,0,Math.PI*2);ctx.fillStyle='#fd7e14';ctx.fill();ctx.strokeStyle='#1a1a1a';ctx.lineWidth=2;ctx.stroke();
+  requestAnimationFrame(coDraw);}
+coDraw();
+function coUpdate(){document.getElementById('coPos').textContent=`(${ball.x} | ${ball.y})`;
+  document.getElementById('coCmd').textContent=`ball.verschieben(${ball.x-start.x}, ${ball.y-start.y})`;}
+function setTargetMsg(){const m=document.getElementById('targetMsg');
+  if(tIdx>=TARGETS.length)m.innerHTML='🏆 Alle Sterne gefunden! Du kannst jetzt Koordinaten lesen.';
+  else m.innerHTML=`Ziel ${tIdx+1} von ${TARGETS.length}: ⭐ bei (${TARGETS[tIdx][0]} | ${TARGETS[tIdx][1]})`;}
+setTargetMsg();
+co.cv.addEventListener('pointerdown',e=>{const p=co.toWorld(e.clientX,e.clientY);if(Math.hypot(p.x-ball.x,p.y-ball.y)<=ball.r+12){drag=true;co.cv.setPointerCapture(e.pointerId);}});
+co.cv.addEventListener('pointermove',e=>{if(!drag)return;const p=co.toWorld(e.clientX,e.clientY);
+  ball.x=Math.max(-190,Math.min(190,Math.round(p.x/10)*10));ball.y=Math.max(-120,Math.min(120,Math.round(p.y/10)*10));coUpdate();});
+co.cv.addEventListener('pointerup',()=>{if(!drag)return;drag=false;
+  if(tIdx<TARGETS.length&&ball.x===TARGETS[tIdx][0]&&ball.y===TARGETS[tIdx][1]){
+    const cmd=`ball.verschieben(${ball.x-start.x}, ${ball.y-start.y})`;tIdx++;start={x:ball.x,y:ball.y};
+    setTargetMsg();document.getElementById('targetMsg').innerHTML=`✅ Super! Das war <code>${cmd}</code>.<br>`+document.getElementById('targetMsg').innerHTML;coUpdate();
+    if(tIdx>=TARGETS.length)confetti(['⭐','✨','🌟']);}
+});
+coUpdate();
+
+/* ================= 3. Werkstatt ================= */
+document.getElementById('colorList').innerHTML=Object.keys(COLORS).map(k=>`<span>${COLORS[k]?`<span class="swatch" style="background:${COLORS[k]}"></span>`:''} ${k}</span>`).join('');
+const snow=setupCanvas(document.getElementById('snowCv'),{w:440,h:340,cy:-5});
+let snowSc={objs:{},order:[]},flakes=[],celebrate=0;
+for(let i=0;i<60;i++)flakes.push({x:Math.random(),y:Math.random(),v:.0006+Math.random()*.0012,r:1+Math.random()*2});
+function snowDraw(){const{ctx,W,H}=snow;
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1b3a6b');g.addColorStop(1,'#4a78b5');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  drawGrid(snow,{dark:true,labels:true});
+  ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(0,snow.Y(-170),W,H);
+  drawScene(snow,snowSc);
+  ctx.fillStyle='#fff';const boost=celebrate>0?3:1;
+  flakes.forEach(f=>{f.y+=f.v*boost;f.x+=Math.sin(f.y*20)*.0005;if(f.y>1){f.y=0;f.x=Math.random();}
+    ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(f.x*W,f.y*H,f.r*(W/600)*2,0,7);ctx.fill();});
+  ctx.globalAlpha=1;if(celebrate>0)celebrate--;
+  requestAnimationFrame(snowDraw);}
+snowDraw();
+
+const isC=(o,c)=>o['füllfarbe']===c;
+const circlesOf=sc=>sc.order.map(n=>sc.objs[n]).filter(o=>o.cls==='KREIS');
+function sitsOn(lo,up){const d=Math.hypot(up.mittex-lo.mittex,up.mittey-lo.mittey);
+  return up.mittey-lo.mittey>=lo.radius*0.5 && Math.abs(up.mittex-lo.mittex)<=lo.radius*0.6 && d<=lo.radius+up.radius+4;}
+function inside(s,b){return Math.hypot(s.mittex-b.mittex,s.mittey-b.mittey)+s.radius<=b.radius+1;}
+function findStack(sc){
+  const w=circlesOf(sc).filter(o=>isC(o,'weiß'));
+  const bauch=w.filter(o=>o.radius>=40).sort((a,b)=>b.radius-a.radius||a.mittey-b.mittey)[0]||null;
+  let brust=null,kopf=null;
+  if(bauch)brust=w.filter(o=>o!==bauch&&o.radius<bauch.radius&&sitsOn(bauch,o)).sort((a,b)=>b.radius-a.radius)[0]||null;
+  if(brust)kopf=w.filter(o=>o!==bauch&&o!==brust&&o.radius<brust.radius&&sitsOn(brust,o)).sort((a,b)=>b.radius-a.radius)[0]||null;
+  return{bauch,brust,kopf};
+}
+const top=o=>o.mittey+o.radius;
+const MISSIONS=[
+  {t:'Bauch: ein großer weißer Kreis (Radius mindestens 40) unten',
+   ok:(sc,S)=>!!S.bauch,
+   hint:(sc,S)=>'Das Beispiel im Programmfeld macht das schon! Klicke einfach auf <b>▶ Ausführen</b>. Probiere danach ruhig andere Zahlen bei <code>radiusSetzen</code> oder <code>verschieben</code> aus.',
+   help:()=>'<code>bauch:KREIS<br>bauch.füllfarbeSetzen(weiß)<br>bauch.radiusSetzen(60)<br>bauch.verschieben(0, -110)</code>'},
+  {t:'Oberkörper: ein kleinerer weißer Kreis, der genau <b>auf</b> dem Bauch sitzt',
+   ok:(sc,S)=>!!S.brust,
+   hint:(sc,S)=>{if(!S.bauch)return'Mach zuerst den Bauch fertig.';
+     return `Erzeuge einen neuen Kreis, z. B. <code>brust:KREIS</code>, mach ihn weiß und gib ihm einen kleineren Radius (z. B. 45).<br>
+       Der Bauch hört oben bei y = ${S.bauch.mittey} + ${S.bauch.radius} = <b>${top(S.bauch)}</b> auf. Die Mitte des Oberkörpers muss also um seinen Radius <b>höher</b> liegen.`},
+   help:(sc,S)=>{if(!S.bauch)return'';const r=45,y=top(S.bauch)+r-5;
+     return `Rechnung mit Radius ${r}: ${top(S.bauch)} + ${r} = ${top(S.bauch)+r}. Ein bisschen überlappen sieht schöner aus, also ca. ${y}.<br>Ein neuer Kreis startet bei (0 | 0), also: <code>brust.verschieben(${S.bauch.mittex}, ${y})</code>`;}},
+  {t:'Kopf: ein noch kleinerer weißer Kreis oben auf dem Oberkörper',
+   ok:(sc,S)=>!!S.kopf,
+   hint:(sc,S)=>{if(!S.brust)return'Mach zuerst den Oberkörper fertig.';
+     return `Gleicher Trick wie beim Oberkörper! Der Oberkörper hört oben bei y = ${S.brust.mittey} + ${S.brust.radius} = <b>${top(S.brust)}</b> auf. Nimm einen kleineren Radius (z. B. 32).`},
+   help:(sc,S)=>{if(!S.brust)return'';const r=32,y=top(S.brust)+r-4;return `<code>kopf:KREIS<br>kopf.füllfarbeSetzen(weiß)<br>kopf.radiusSetzen(${r})<br>kopf.verschieben(${S.brust.mittex}, ${y})</code>`;}},
+  {t:'Zwei schwarze Augen im Kopf',
+   ok:(sc,S)=>S.kopf&&circlesOf(sc).filter(o=>isC(o,'schwarz')&&o.radius<=10&&inside(o,S.kopf)).length>=2,
+   hint:(sc,S)=>{if(!S.kopf)return'Mach zuerst den Kopf fertig.';
+     return `Zwei kleine Kreise (Radius 4 oder 5), schwarz. Der Kopf hat seine Mitte bei <b>(${S.kopf.mittex} | ${S.kopf.mittey})</b>. Ein Auge kommt etwas nach <b>links und oben</b>, das andere nach <b>rechts und oben</b>.`},
+   help:(sc,S)=>S.kopf?`Zum Beispiel: <code>auge1:KREIS<br>auge1.radiusSetzen(5)<br>auge1.füllfarbeSetzen(schwarz)<br>auge1.verschieben(${S.kopf.mittex-11}, ${S.kopf.mittey+9})</code><br>Das zweite Auge genauso, nur mit ${S.kopf.mittex+11} statt ${S.kopf.mittex-11}.`:''},
+  {t:'Eine orange Karotten-Nase im Kopf',
+   ok:(sc,S)=>S.kopf&&circlesOf(sc).some(o=>isC(o,'orange')&&inside(o,S.kopf)),
+   hint:(sc,S)=>S.kopf?`Ein kleiner oranger Kreis, ungefähr in der Mitte des Kopfes (${S.kopf.mittex} | ${S.kopf.mittey}), vielleicht ein bisschen tiefer.`:'Mach zuerst den Kopf fertig.',
+   help:(sc,S)=>S.kopf?`<code>nase:KREIS<br>nase.radiusSetzen(5)<br>nase.füllfarbeSetzen(orange)<br>nase.verschieben(${S.kopf.mittex}, ${S.kopf.mittey-3})</code>`:''},
+  {t:'Mindestens zwei schwarze Knöpfe auf dem Oberkörper',
+   ok:(sc,S)=>S.brust&&circlesOf(sc).filter(o=>isC(o,'schwarz')&&inside(o,S.brust)).length>=2,
+   hint:(sc,S)=>S.brust?`Kleine schwarze Kreise, die <b>innerhalb</b> des Oberkörpers liegen. Seine Mitte ist bei (${S.brust.mittex} | ${S.brust.mittey}) – setze die Knöpfe untereinander, also gleiches x, verschiedenes y.`:'Mach zuerst den Oberkörper fertig.',
+   help:(sc,S)=>S.brust?`<code>knopf1:KREIS<br>knopf1.radiusSetzen(5)<br>knopf1.füllfarbeSetzen(schwarz)<br>knopf1.verschieben(${S.brust.mittex}, ${S.brust.mittey+15})</code><br>knopf2 genauso, aber mit y = ${S.brust.mittey-10}.`:''},
+  {t:'⭐ Bonus: ein schwarzer Hut (RECHTECK) auf dem Kopf',
+   ok:(sc,S)=>S.kopf&&sc.order.map(n=>sc.objs[n]).some(o=>o.cls==='RECHTECK'&&isC(o,'schwarz')&&Math.abs(Math.min(o.oben,o.unten)-top(S.kopf))<=14&&Math.abs((o.links+o.rechts)/2-S.kopf.mittex)<=S.kopf.radius*0.6),
+   hint:(sc,S)=>S.kopf?`Ein Rechteck hat die Attribute links, rechts, oben und unten. Der Kopf hört oben bei y = <b>${top(S.kopf)}</b> auf – dort beginnt der Hut (unten).`:'Mach zuerst den Kopf fertig.',
+   help:(sc,S)=>{if(!S.kopf)return'';const t=Math.round(top(S.kopf));return `<code>hut:RECHTECK<br>hut.füllfarbeSetzen(schwarz)<br>hut.links = ${S.kopf.mittex-22}<br>hut.rechts = ${S.kopf.mittex+22}<br>hut.unten = ${t-4}<br>hut.oben = ${t+36}</code>`;}},
+  {t:'⭐ Bonus: alle Teile in eine GRUPPE stecken und den ganzen Schneemann verschieben',
+   ok:sc=>sc.order.map(n=>sc.objs[n]).some(o=>o.cls==='GRUPPE'&&o.members.length>=5&&o.moved),
+   hint:()=>'Erzeuge eine Gruppe, z. B. <code>schneemann:GRUPPE</code>. Mit <code>schneemann.schlucke(bauch)</code> steckst du ein Teil hinein. Wenn alle drin sind, schiebt <code>schneemann.verschieben(100, 0)</code> den ganzen Schneemann auf einmal!',
+   help:()=>'Für jedes Teil eine Zeile: <code>schneemann.schlucke(bauch)</code>, <code>schneemann.schlucke(brust)</code>, … und am Ende <code>schneemann.verschieben(100, 0)</code>.'}
+];
+const hintState=MISSIONS.map(()=>0);let doneBefore=0;
+function renderMissions(sc){
+  const S=findStack(sc);let done=0;
+  document.getElementById('missions').innerHTML=MISSIONS.map((m,i)=>{const ok=!!m.ok(sc,S);if(ok&&i<6)done++;
+    const h=hintState[i];
+    return `<li class="${ok?'done':''}"><span class="chk">${ok?'✅':'⬜'}</span><div class="txt">${m.t}
+      ${ok?'':`<div class="btns" style="margin-top:6px"><button class="ghost small" data-h="${i}">💡 Tipp</button>${h>=1?`<button class="ghost small" data-h2="${i}">🆘 Lösungshilfe</button>`:''}</div>`}
+      <div class="hint ${!ok&&h>=1?'show':''}">${m.hint(sc,S)}</div>
+      <div class="hint ${!ok&&h>=2?'show':''}">${m.help(sc,S)}</div></div></li>`;}).join('');
+  document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{const i=+b.dataset.h;hintState[i]=Math.max(hintState[i],1);renderMissions(snowSc);});
+  document.querySelectorAll('[data-h2]').forEach(b=>b.onclick=()=>{const i=+b.dataset.h2;hintState[i]=2;renderMissions(snowSc);});
+  if(done===6&&doneBefore<6){celebrate=600;confetti(['⛄','❄️','⭐','🥕','🎉']);}
+  doneBefore=done;
+}
+const codeEl=document.getElementById('code');let stepN=null;
+function showResult(r,curIdx){
+  snowSc=r.sc;
+  document.getElementById('snowCards').innerHTML=r.sc.order.map(n=>cardHTML(r.sc.objs[n])).join('')||'<div style="color:#868e96">Noch keine Objekte – klicke auf ▶ Ausführen.</div>';
+  document.getElementById('prog').innerHTML=r.res.map((l,k)=>`<div class="${k===curIdx&&l.st==='done'?'cur':l.st}">${l.st==='done'?'✔':l.st==='err'?'✖':'·'} ${String(l.i+1).padStart(2,' ')}  ${esc(l.line)}</div>`).join('')||'<div class="pend">Noch keine Befehle.</div>';
+  const eb=document.getElementById('errBox');
+  if(r.error){eb.style.display='block';eb.innerHTML=`<b>🤔 Zeile ${r.error.line}:</b> ${esc(r.error.msg)}<br><span style="font-size:14px;color:#868e96">Kein Problem – Fehler gehören beim Programmieren dazu. Verbessere die Zeile und klicke nochmal auf Ausführen.</span>`;}
+  else eb.style.display='none';
+  renderMissions(r.sc);
+}
+document.getElementById('btnRun').onclick=()=>{stepN=null;document.getElementById('btnStep').textContent='👣 Schritt für Schritt';showResult(runProgram(codeEl.value));};
+document.getElementById('btnStep').onclick=()=>{
+  const total=cleanLines(codeEl.value).length;
+  stepN=stepN===null?1:stepN+1;
+  const r=runProgram(codeEl.value,stepN);showResult(r,stepN-1);
+  if(r.error||stepN>=total){stepN=null;document.getElementById('btnStep').textContent='👣 Schritt für Schritt';}
+  else document.getElementById('btnStep').textContent=`👣 Nächster Schritt (${stepN}/${total})`;
+};
+codeEl.addEventListener('input',()=>{if(stepN!==null){stepN=null;document.getElementById('btnStep').textContent='👣 Schritt für Schritt';}});
+document.getElementById('btnClearCode').onclick=()=>{codeEl.value='';stepN=null;showResult(runProgram(''));codeEl.focus();};
+showResult(runProgram(''));
+
+/* ================= 4. Quiz ================= */
+const Q=[
+  ['Was ist <code>kopf</code> in der Zeile <code>kopf:KREIS</code>?',['Der Name des Objekts','Die Klasse','Eine Methode'],0,'kopf ist der Objektname – so heißt dieses eine, ganz bestimmte Ding.'],
+  ['Und was ist <code>KREIS</code> in <code>kopf:KREIS</code>?',['Ein Attribut','Die Klasse','Ein Attributwert'],1,'KREIS ist die Klasse, also die Sorte bzw. der Bauplan des Objekts.'],
+  ['Was ist <code>füllfarbeSetzen</code> in <code>kopf.füllfarbeSetzen(weiß)</code>?',['Ein Objekt','Ein Attribut','Eine Methode'],2,'Eine Methode – man erkennt sie an den Klammern. Sie ändert das Attribut füllfarbe.'],
+  ['Wofür steht der <b>Punkt</b> in <code>kopf.radiusSetzen(30)</code>?',['Er verbindet das Objekt mit seiner Methode','Er beendet die Zeile','Er erzeugt ein neues Objekt'],0,'Punktschreibweise: objekt.methode(wert) – „kopf, setze deinen Radius auf 30!“'],
+  ['Der Kopf hat seine Mitte bei y = 50. Danach kommt <code>kopf.verschieben(0, 30)</code>. Wo ist die Mitte jetzt?',['y = 30','y = 80','y = 20'],1,'verschieben schiebt UM 30 weiter: 50 + 30 = 80.'],
+  ['Mit welchem Befehl schiebst du die Nase <b>nach unten</b>?',['nase.verschieben(0, 10)','nase.verschieben(10, 0)','nase.verschieben(0, -10)'],2,'Negative y-Werte bedeuten: nach unten.'],
+  ['Radius und Füllfarbe eines Kreises sind …',['Attribute','Methoden','Klassen'],0,'Es sind Eigenschaften, also Attribute. Ihre konkreten Werte (z. B. 30 oder weiß) heißen Attributwerte.']
+];
+let answered=0,correct=0;
+function buildQuiz(){
+  answered=0;correct=0;document.getElementById('score').style.display='none';
+  document.getElementById('quizBox').innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p><div class="opts">${
+    q[1].map((o,j)=>`<button class="opt" data-q="${i}" data-a="${j}">${esc(o)}</button>`).join('')}</div><div class="expl" id="ex${i}"></div></div>`).join('');
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.q,a=+b.dataset.a,q=Q[i],grp=document.querySelectorAll(`.opt[data-q="${i}"]`);
+    if(grp[0].disabled)return;grp.forEach(g=>g.disabled=true);grp[q[2]].classList.add('right');
+    const ok=a===q[2];if(!ok)b.classList.add('wrong');else correct++;
+    const ex=document.getElementById('ex'+i);ex.style.display='block';ex.innerHTML=(ok?'✅ <b>Richtig!</b> ':'❌ <b>Fast.</b> ')+q[3];
+    if(++answered===Q.length){const s=document.getElementById('score');s.style.display='block';
+      s.innerHTML=`Du hast <b>${correct} von ${Q.length}</b> richtig! `+(correct===Q.length?'🏆 Du bist bereit für die Informatikstunde!':correct>=5?'🌟 Sehr gut!':'❄️ Schau dir Teil 1 nochmal an und probier es gleich nochmal!');
+      if(correct>=5)confetti(['⛄','❄️','⭐']);}
+  });
+}
+document.getElementById('btnQuizReset').onclick=buildQuiz;buildQuiz();
+
+function confetti(e){for(let i=0;i<40;i++){const d=document.createElement('div');d.className='confetti';
+  d.textContent=e[i%e.length];d.style.left=Math.random()*100+'vw';d.style.animationDuration=(2+Math.random()*2)+'s';d.style.animationDelay=Math.random()+'s';
+  document.body.appendChild(d);setTimeout(()=>d.remove(),5000);}}
+
+window.__test={runProgram,findStack,MISSIONS};
+}
+</script>
+</body>
+</html>
