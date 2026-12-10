@@ -248,7 +248,8 @@ window.onerror=function(msg,src,line,col){try{var b=document.getElementById('tec
   b.innerHTML+='<div>⚠️ '+String(msg).replace(/</g,'&lt;')+' (Zeile '+line+':'+col+')</div>';}catch(e){}};
 </script>
 <script>
-{
+(function(){
+'use strict';
 /* ================= EOS-Mini-Interpreter ================= */
 const COLORS={
   'weiß':'#ffffff','schwarz':'#1a1a1a','rot':'#e03131','grün':'#2f9e44','hellgrün':'#a9e34b','dunkelgrün':'#2b8a3e',
@@ -634,8 +635,8 @@ function confetti(e){for(let i=0;i<40;i++){const d=document.createElement('div')
   d.textContent=e[i%e.length];d.style.left=Math.random()*100+'vw';d.style.animationDuration=(2+Math.random()*2)+'s';d.style.animationDelay=Math.random()+'s';
   document.body.appendChild(d);setTimeout(()=>d.remove(),5000);}}
 
-window.__test={runProgram,findStack,MISSIONS};
-}
+window.__test={runProgram:runProgram,findStack:findStack,MISSIONS:MISSIONS};
+})();
 </script>
 </body>
 </html>
